@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site_title }}{% endblock %}</title>
   <meta property="og:title" content="{{ site_title }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -38,6 +35,6 @@
   {% block content %}{% endblock %}
 </main>
 
-<footer class="foot ghost">{{ site_title }} · can you pwn this girls utophia?</footer>
+<footer class="foot ghost">&copy; viram 2026</footer>
 </body>
 </html>

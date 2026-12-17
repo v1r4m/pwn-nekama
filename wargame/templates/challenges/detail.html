@@ -8,11 +8,10 @@
 <div class="desc">{{ chal.description }}</div>
 {% if chal.url %}<p class="cta"><a class="go" href="{{ chal.url }}" target="_blank" rel="noopener noreferrer">open challenge →</a></p>{% endif %}
 
+{% if solved or not auto %}
 <section class="block">
   {% if solved %}
     <p class="rose center">Pwned. 💕</p>
-  {% elif auto %}
-    <p class="ghost center">No flag here. Get past the gate while logged in and it counts as solved. 💕</p>
   {% else %}
   <form method="post" class="flag-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -21,6 +20,7 @@
   </form>
   {% endif %}
 </section>
+{% endif %}
 
 <section class="block ghost-block">
   <h2 class="label">pwned by</h2>

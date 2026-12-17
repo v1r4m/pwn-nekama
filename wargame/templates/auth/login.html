@@ -1,15 +1,13 @@
-{% extends "base.html" %}
-{% block title %}login · {{ site_title }}{% endblock %}
+{% extends "dark.html" %}
+{% block title %}log in · {{ site_title }}{% endblock %}
 {% block content %}
-<section class="narrow-form">
-  <h1 class="page-h">Welcome back</h1>
-  <form method="post" class="stack">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>username <input name="username" value="{{ username }}" required autofocus autocomplete="username"></label>
-    <label>password <input type="password" name="password" required autocomplete="current-password"></label>
-    <label class="check"><input type="checkbox" name="remember" value="1"> remember me</label>
-    <button class="btn full">login</button>
-  </form>
-  <p class="muted small auth-alt">No account? <a href="{{ url_for('auth.register') }}">join</a></p>
-</section>
+<h1>log in</h1>
+<form method="post" class="fields">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="username" value="{{ username }}" placeholder="username" aria-label="username" required autofocus autocomplete="username">
+  <input type="password" name="password" placeholder="password" aria-label="password" required autocomplete="current-password">
+  <label class="check"><input type="checkbox" name="remember" value="1"> remember me</label>
+  <button>enter</button>
+</form>
+<p class="alt">new here? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">join</a></p>
 {% endblock %}

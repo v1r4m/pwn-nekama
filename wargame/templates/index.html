@@ -1,56 +1,71 @@
-{% extends "base.html" %}
-{% block content %}
-<section class="intro">
-  <p class="eyebrow">no flags, just pretend</p>
-  <h1 class="title">{{ site_name }} <i>Wargame</i></h1>
-  <p class="lede">so this <b>STRICT</b> girls-only community <b>STRONGLY</b> restrict any non-female strangers...</p>
-  <p class="q">can you pwn this girls utophia? 🎀</p>
-</section>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site_title }}</title>
+  <meta property="og:title" content="{{ site_title }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="girl" viewBox="0 0 40 100">
+      <circle cx="20" cy="11" r="9"/>
+      <path d="M13 23h14c2 0 3.4 1.2 3.9 3L38 62H2l7.1-36c.5-1.8 1.9-3 3.9-3z"/>
+      <rect x="12.5" y="60" width="6" height="34" rx="3"/>
+      <rect x="21.5" y="60" width="6" height="34" rx="3"/>
+    </symbol>
+  </defs>
+</svg>
 
-<ol class="rows gates">
-  {% for c in gates %}
-  <li class="{% if c.id in solved_ids %}done{% endif %}">
-    <a href="{{ url_for('main.challenge', chal_id=c.id) }}">
-      <span class="no num">{{ '%02d' % loop.index }}</span>
-      <span class="name">{{ c.title }}</span>
-      <span class="val num">{% if c.id in solved_ids %}♥{% else %}{{ c.points }}{% endif %}</span>
-    </a>
-  </li>
-  {% endfor %}
-</ol>
-
-<p class="cta">
-  {% if current_user.is_authenticated %}
-    <a class="go" href="{{ url_for('main.challenges') }}">go to challenges →</a>
-  {% else %}
-    <a class="go" href="{{ url_for('auth.register') }}">get started →</a>
-    <a class="ghost" href="{{ url_for('auth.login') }}">log in</a>
-  {% endif %}
-</p>
-
-<p class="stats ghost num">{{ stats.challenges }} challenges · {{ stats.users }} players · {{ stats.solves }} solves</p>
-
-<section class="block ghost-block">
-  <h2 class="label">top 5</h2>
-  <ol class="rows small-rows">
-    {% for u, score, count, last in top %}
-    <li><a href="{{ url_for('main.user', user_id=u.id) }}"><span class="no num">{{ loop.index }}</span><span class="name">{{ u.username }}</span><span class="val num">{{ score }}</span></a></li>
-    {% else %}
-    <li class="empty">No players yet.</li>
+<main class="stage">
+  <div class="row">
+    {% for i in range(4) %}
+    <svg class="fig" style="--i:{{ i }}" viewBox="0 0 40 100" aria-hidden="true"><use href="#girl"/></svg>
     {% endfor %}
-  </ol>
-</section>
+    <button class="fig odd" id="odd" type="button" aria-label="enter">
+      <svg viewBox="0 0 40 100" aria-hidden="true"><use href="#girl"/><text x="20" y="53" text-anchor="middle">?</text></svg>
+    </button>
+  </div>
+</main>
 
-<section class="block ghost-block">
-  <h2 class="label">recent</h2>
-  <ol class="rows small-rows">
-    {% for s in recent %}
-    <li><span class="name">{{ s.user.username }} <span class="muted">pwned</span> <span class="rose">{{ s.challenge.title }}</span>{% if s.id in first_bloods %} 🩸{% endif %}</span><span class="val num">{{ (s.solved_at|kst)[5:] }}</span></li>
-    {% else %}
-    <li class="empty">Nobody has pwned anything yet.</li>
-    {% endfor %}
-  </ol>
-</section>
+<div class="veil" id="veil" aria-hidden="true">
+  <div class="inner">
+    <p class="l1">so this <b>STRICT</b> girls-only community <b>STRONGLY</b> restrict any non-female strangers...</p>
+    <p class="l2">can you pwn this girls utopia?</p>
+    <ol class="gates">
+      {% for c in gates %}
+      <li style="--i:{{ loop.index0 }}"><a href="{{ url_for('main.challenge', chal_id=c.id) }}"><span class="no">{{ '%02d' % loop.index }}</span><span class="name">{{ c.title }}</span>{% if c.id in solved_ids %}<span class="done">solved</span>{% endif %}</a></li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
 
-<p class="rules ghost">Every gate is broken on purpose. Pretending to be a girl is the whole game, so pretend, don't attack the server.</p>
-{% endblock %}
+<script>
+(() => {
+  const odd = document.getElementById("odd");
+  const veil = document.getElementById("veil");
+  const set = (open, instant) => {
+    if (open) {
+      const r = odd.getBoundingClientRect();
+      veil.style.setProperty("--x", (r.left + r.width / 2) + "px");
+      veil.style.setProperty("--y", (r.top + r.height / 2) + "px");
+    }
+    veil.classList.toggle("instant", !!instant);
+    veil.classList.toggle("open", open);
+    veil.setAttribute("aria-hidden", String(!open));
+    document.body.classList.toggle("locked", open);
+  };
+  odd.addEventListener("click", () => { history.pushState({ in: 1 }, "", "#in"); set(true); });
+  addEventListener("popstate", () => set(location.hash === "#in"));
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !veil.classList.contains("open")) return;
+    if (history.state && history.state.in) history.back();
+    else { history.replaceState(null, "", location.pathname); set(false); }
+  });
+  if (location.hash === "#in") set(true, true);
+})();
+</script>
+</body>
+</html>

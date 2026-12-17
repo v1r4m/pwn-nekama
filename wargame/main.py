@@ -48,28 +48,12 @@ def _solve_counts():
 
 @bp.route("/")
 def index():
-    recent = (
-        Solve.query.join(User).join(Challenge)
-        .filter(User.is_admin.is_(False), User.hidden.is_(False), Challenge.visible.is_(True))
-        .order_by(Solve.solved_at.desc())
-        .limit(8)
-        .all()
-    )
-    stats = {
-        "challenges": Challenge.query.filter_by(visible=True).count(),
-        "users": User.query.filter_by(is_admin=False, hidden=False).count(),
-        "solves": Solve.query.count(),
-    }
     gates = _visible_challenges().all()
     gates.sort(key=lambda c: (DIFFICULTY_ORDER.get(c.difficulty, 9), c.points, c.id))
     solved_ids = (
         {s.challenge_id for s in current_user.solves} if current_user.is_authenticated else set()
     )
-    return render_template(
-        "index.html", recent=recent, stats=stats, top=scoreboard(limit=5),
-        first_bloods=_first_bloods(recent), gates=gates, counts=_solve_counts(),
-        solved_ids=solved_ids,
-    )
+    return render_template("index.html", gates=gates, solved_ids=solved_ids)
 
 
 @bp.route("/challenges")

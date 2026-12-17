@@ -54,7 +54,7 @@ def register():
         db.session.commit()
         login_user(user)
         flash(f"Welcome, {username}! Start with the first challenge.", "success")
-        return redirect(url_for("main.challenges"))
+        return redirect(_safe_next(request.args.get("next")) or url_for("main.challenges"))
 
     return render_template("auth/register.html", username="")
 
