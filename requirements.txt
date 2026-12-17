@@ -7,3 +7,9 @@ gunicorn>=23.0
 numpy>=1.26
 # Hosted DB driver (TiDB Cloud / MySQL) for serverless deploys; SQLite needs nothing
 PyMySQL>=1.1
+# "Voice Verification" / "Show Me Your Hand": Google Speech-to-Text + Vision over REST
+requests>=2.31
+google-auth>=2.29
+# "Show Me Your Hand": CLIP zero-shot (ONNX, no torch) and image decoding
+fastembed>=0.7
+Pillow>=10.3

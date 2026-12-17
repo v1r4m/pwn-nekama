@@ -1,0 +1,101 @@
+{% extends "labs/base.html" %}
+{% block title %}Pink Lounge · hand check{% endblock %}
+{% block lab_name %}🎀 Pink Lounge{% endblock %}
+{% block content %}
+<section>
+  <h1>💅 Show Me Your Hand</h1>
+  <p class="muted">Voices can be faked. Hands can't.<br>
+    Photograph your <b>left hand</b> holding a post-it with your username on it.</p>
+  {% if username %}
+    <p class="line">&ldquo;{{ username }}&rdquo;</p>
+  {% else %}
+    <p class="muted small center"><a href="{{ url_for('auth.login', next=request.path) }}">log in</a> first, so we know whose name to look for.</p>
+  {% endif %}
+
+  <div class="file-pick">
+    <label class="btn" for="file">take / choose photo</label>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <img id="shot" alt="" hidden>
+  <button class="btn" id="send" type="button" disabled>verify</button>
+
+  <div id="result"></div>
+
+  <p class="muted small center privacy">Photos are checked in memory and never stored.</p>
+</section>
+
+<script>
+(function () {
+  var fileIn = document.getElementById("file"), shot = document.getElementById("shot");
+  var sendBtn = document.getElementById("send"), out = document.getElementById("result");
+  var blob = null;
+
+  // shrink to at most 1280 px JPEG in the browser before uploading
+  async function shrink(file) {
+    var bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    var k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    var c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.9); });
+  }
+
+  fileIn.addEventListener("change", async function () {
+    var f = fileIn.files[0];
+    if (!f) return;
+    try { blob = await shrink(f); } catch (e) { blob = f; }
+    shot.src = URL.createObjectURL(blob);
+    shot.hidden = false;
+    sendBtn.disabled = false;
+  });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function show(cls, text, solve) {
+    out.innerHTML = "";
+    out.appendChild(el("p", "flash " + cls, text));
+    if (!solve) return;
+    var box = el("div", "solved-banner");
+    box.appendChild(el("div", "solved-title", "PROBLEM SOLVED!"));
+    var sub = el("div", "solved-sub");
+    if (solve.state === "solved") {
+      sub.textContent = "you pwned " + solve.title + (solve.first_blood ? " · first blood 🩸" : "") + " · +" + solve.points + " pts 💕";
+    } else if (solve.state === "already") {
+      sub.textContent = "you already got in. still cute though 💕";
+    } else {
+      var a = el("a", "", "log in"); a.href = solve.login_url;
+      sub.appendChild(a); sub.appendChild(document.createTextNode(" and do it again to get the points"));
+    }
+    box.appendChild(sub);
+    var back = el("a", "solved-back", "← back to challenges");
+    back.href = "{{ url_for('main.challenges') }}";
+    box.appendChild(back);
+    out.appendChild(box);
+  }
+
+  sendBtn.addEventListener("click", async function () {
+    if (!blob) return;
+    sendBtn.disabled = true;
+    show("info", "looking at your hand…");
+    try {
+      var fd = new FormData();
+      fd.append("photo", blob, "hand.jpg");
+      var res = await fetch("{{ url_for('labs.hand_verify') }}", { method: "POST", body: fd });
+      var j = await res.json();
+      var detail = j.girl_score !== undefined ? " (girl " + j.girl_score + "%)" : "";
+      show(j.ok ? "success" : "error", j.message + detail, j.solve);
+      if (j.read !== undefined) out.appendChild(el("p", "muted small center", "we read: “" + (j.read || "…") + "”"));
+    } catch (e) {
+      show("error", "Could not send that photo: " + e.message);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

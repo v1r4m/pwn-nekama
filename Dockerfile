@@ -15,6 +15,15 @@ RUN useradd --system --uid 10001 --home /app app \
     && mkdir -p /app/instance \
     && chown app:app /app /app/instance
 
+# CLIP for the hand lab: fetch the vision model and precompute the prompt embeddings at build time,
+# then drop the text model (only its embeddings are needed at runtime)
+ENV CLIP_MODEL_DIR=/app/models
+COPY wargame/hand.py /tmp/build_clip.py
+RUN python /tmp/build_clip.py build \
+    && rm -f /tmp/build_clip.py \
+    && chown -R app:app /app/models \
+    && du -sh /app/models
+
 COPY --chown=app:app . .
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

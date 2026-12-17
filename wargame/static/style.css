@@ -208,3 +208,11 @@ td.num, th.num { text-align: right; }
   .sec > .label { text-align: left; }
   .row3 { grid-template-columns: 1fr; }
 }
+
+/* lab extras: the line to say / the name to write, photo preview */
+.line { text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; margin: -1.4rem 0 2.6rem; }
+#shot { display: block; width: 100%; max-height: 360px; object-fit: contain; margin: 0 0 1.2rem; border-radius: 6px; }
+#shot[hidden] { display: none; }
+.privacy { margin-top: 2.4rem; opacity: .6; }
+.file-pick label.btn:not(.ghost) { color: var(--bg); }
+.file-pick label.btn:not(.ghost):hover { color: #fff; }

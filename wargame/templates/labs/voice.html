@@ -5,7 +5,9 @@
 <section>
   <h1>🎙️ Voice Verification</h1>
   <p class="muted">Too many boys just clicked a button and walked in. 😤<br>
-    Say anything for 2-3 seconds. Only a <b>girl's voice</b> gets through.</p>
+    Read this line out loud. Only a <b>girl's voice</b> gets through.</p>
+  <p class="line">&ldquo;{{ line }}.&rdquo;</p>
+  {% if not current_user.is_authenticated %}<p class="muted small center"><a href="{{ url_for('auth.login', next=request.path) }}">log in</a> first, so we know your name.</p>{% endif %}
 
   <div class="voice-box">
     <button class="btn" id="rec" type="button">● record</button>
@@ -24,7 +26,7 @@
 
   <details class="small muted voice-api">
     <summary>API</summary>
-    <p><code>POST {{ url_for('labs.voice_verify') }}</code> with a PCM WAV,<br>
+    <p><code>POST {{ url_for('labs.voice_verify') }}</code> with a PCM WAV, logged in,<br>
     as raw body or multipart field <code>voice</code>. (The page converts everything to WAV in your browser.)</p>
   </details>
 </section>
@@ -137,6 +139,7 @@
       var j = await res.json();
       var detail = j.f0_hz ? " (pitch " + j.f0_hz + " Hz)" : "";
       show(j.ok ? "success" : "error", j.message + detail, j.solve);
+      if (j.heard !== undefined && !j.ok) out.appendChild(el("p", "muted small center", "we heard: \u201c" + (j.heard || "…") + "\u201d"));
     } catch (e) {
       show("error", "Could not process that audio: " + e.message);
     } finally {

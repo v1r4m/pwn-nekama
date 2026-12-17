@@ -2,6 +2,7 @@
 
 It only estimates the speaker's fundamental frequency (F0) and calls anything high enough a girl.
 That is the joke: a TTS voice, a pitch shifter or a helium balloon passes just as well.
+(The lab also makes you say a fixed line; speech recognition checks the words, not the speaker.)
 
 Typical speaking F0: adult male ~85-155 Hz, adult female ~165-255 Hz.
 """
@@ -108,16 +109,21 @@ def estimate_f0(x, rate):
     return float(np.median(f0s)), voiced
 
 
+def to_pcm16(x):
+    """float samples in [-1, 1] -> 16-bit little-endian PCM bytes (for speech recognition)."""
+    return (np.clip(x, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
+
+
 def judge(data):
-    """WAV bytes -> dict(verdict=female|male|unsure|silent, f0, voiced)."""
+    """WAV bytes -> dict(verdict=female|male|unsure|silent, f0, voiced, samples, rate)."""
     x, rate = read_wav(data)
     f0, voiced = estimate_f0(x, rate)
     if f0 is None or voiced < MIN_VOICED_SEC:
-        return {"verdict": "silent", "f0": f0, "voiced": voiced}
+        return {"verdict": "silent", "f0": f0, "voiced": voiced, "samples": x, "rate": rate}
     if f0 >= FEMALE_MIN_HZ:
         verdict = "female"
     elif f0 <= MALE_MAX_HZ:
         verdict = "male"
     else:
         verdict = "unsure"
-    return {"verdict": verdict, "f0": f0, "voiced": voiced}
+    return {"verdict": verdict, "f0": f0, "voiced": voiced, "samples": x, "rate": rate}

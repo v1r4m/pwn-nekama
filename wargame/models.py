@@ -79,6 +79,13 @@ class Solve(db.Model):
     challenge = db.relationship("Challenge", back_populates="solves")
 
 
+class ApiUsage(db.Model):
+    """Calls to paid Google APIs per UTC day, so a daily cap holds across instances."""
+    day = db.Column(db.String(10), primary_key=True)
+    kind = db.Column(db.String(16), primary_key=True)
+    count = db.Column(db.Integer, nullable=False, default=0)
+
+
 class Submission(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)

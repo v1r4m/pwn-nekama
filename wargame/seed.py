@@ -12,7 +12,6 @@ def make_flag(slug):
 
 def _gender_desc(flag):
     return (
-        "Pink Lounge is a STRICTLY girls-only community. 🎀\n"
         "Non-female strangers are turned away at the door, no exceptions.\n\n"
         "Sign up and get in."
     )
@@ -21,10 +20,36 @@ def _gender_desc(flag):
 def _voice_desc(flag):
     return (
         "Too many boys got in by just clicking a button. 😤\n"
-        "So now the members-only lounge lets you in only after a voice check:\n"
-        "say anything into the mic, and only a girl's voice gets through.\n\n"
+        "So now the lounge wants to hear you say it:\n"
+        "\"my name is {your username} and I want to be in a club.\"\n"
+        "Only a girl's voice gets through.\n\n"
         "...it's 2026, though. Who still needs their own voice?"
     )
+
+
+def _hand_desc(flag):
+    return (
+        "Voices can be faked now, so the lounge wants proof that is harder to fake. 💅\n"
+        "Take a photo of your left hand holding a post-it with your username written on it.\n"
+        "Only a girl's hand gets through.\n\n"
+        "...harder to fake, right?"
+    )
+
+
+# Earlier default descriptions: replaced by the current ones on startup, unless an admin edited them.
+LEGACY_DESCRIPTIONS = {
+    "gender": [
+        "Pink Lounge is a STRICTLY girls-only community. 🎀\n"
+        "Non-female strangers are turned away at the door, no exceptions.\n\n"
+        "Sign up and get in.",
+    ],
+    "voice": [
+        "Too many boys got in by just clicking a button. 😤\n"
+        "So now the members-only lounge lets you in only after a voice check:\n"
+        "say anything into the mic, and only a girl's voice gets through.\n\n"
+        "...it's 2026, though. Who still needs their own voice?",
+    ],
+}
 
 
 # Credits shown next to the title. Filled in when empty, so an admin's edit wins.
@@ -44,6 +69,10 @@ DEFAULTS = [
     (
         "voice", "Voice Verification", "nekama", "easy", 100, "/labs/voice/",
         _voice_desc,
+    ),
+    (
+        "hand", "Show Me Your Hand", "nekama", "medium", 200, "/labs/hand/",
+        _hand_desc,
     ),
 ]
 
@@ -67,6 +96,9 @@ def seed_challenges():
             ))
             changed += 1
             continue
+        if chal.description in LEGACY_DESCRIPTIONS.get(key, ()):
+            chal.description = desc(chal.flag)
+            changed += 1
         if chal.author is None and key in AUTHORS:
             chal.author = AUTHORS[key]
             changed += 1
