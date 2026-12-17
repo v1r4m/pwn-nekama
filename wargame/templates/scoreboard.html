@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}scoreboard · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 class="page-h">scoreboard</h1>
+<p class="sub ghost num">{{ rows|length }} players</p>
+<ol class="rows gates">
+  {% for u, score, count, last in rows %}
+  <li class="{% if loop.first %}done{% endif %} {% if current_user.is_authenticated and u.id == current_user.id %}me{% endif %}">
+    <a href="{{ url_for('main.user', user_id=u.id) }}">
+      <span class="no num">{{ loop.index }}</span>
+      <span class="name">{{ u.username }}</span>
+      <span class="meta num">{{ count }} solves</span>
+      <span class="val num">{{ score }}</span>
+    </a>
+  </li>
+  {% else %}
+  <li class="empty">No players yet.</li>
+  {% endfor %}
+</ol>
+{% endblock %}

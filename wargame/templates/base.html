@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_title }}{% endblock %}</title>
+  <meta property="og:title" content="{{ site_title }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<header class="top">
+  <a class="logo" href="{{ url_for('main.index') }}">{{ site_name }} <i>Wargame</i></a>
+  <nav class="nav ghost">
+    <a href="{{ url_for('main.challenges') }}">challenges</a>
+    <a href="{{ url_for('main.scoreboard_page') }}">scoreboard</a>
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}">admin</a>{% endif %}
+      <a href="{{ url_for('main.user', user_id=current_user.id) }}">{{ current_user.username }} <span class="num rose">{{ current_user.score }}</span></a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="linklike">logout</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">login</a>
+      <a href="{{ url_for('auth.register') }}">join</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="page {% block page_class %}{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot ghost">{{ site_title }} · can you pwn this girls utophia?</footer>
+</body>
+</html>

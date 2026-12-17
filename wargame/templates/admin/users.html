@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}admin · users · {{ site_title }}{% endblock %}
+{% block content %}
+<div class="page-title"><h1>users<span class="dot">.</span></h1><span class="muted small num">{{ users|length }} users</span></div>
+{% include "admin/_nav.html" %}
+<div class="table-wrap">
+<table class="num">
+  <thead><tr><th>username</th><th class="num">pts</th><th>role</th><th>board</th><th>joined</th><th></th></tr></thead>
+  {% for u in users %}
+  <tr>
+    <td><a href="{{ url_for('main.user', user_id=u.id) }}">{{ u.username }}</a></td>
+    <td class="num">{{ u.score }}</td>
+    <td>{% if u.is_admin %}<span class="tag">admin</span>{% else %}<span class="muted">user</span>{% endif %}</td>
+    <td>{% if u.hidden %}<span class="muted">hidden</span>{% else %}shown{% endif %}</td>
+    <td class="muted small">{{ u.created_at|kst }}</td>
+    <td class="actions">
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.user_toggle_admin', user_id=u.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small ghost">{{ 'unadmin' if u.is_admin else 'make admin' }}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin.user_toggle_hidden', user_id=u.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small ghost">{{ 'show' if u.hidden else 'hide' }}</button>
+      </form>
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}" class="inline"
+            onsubmit="return confirm('Delete this account? Its solves will be deleted too.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small danger">delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

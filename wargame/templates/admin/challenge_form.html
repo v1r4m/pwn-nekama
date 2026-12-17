@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'new' if is_new else 'edit' }} · {{ site_title }}{% endblock %}
+{% block content %}
+<div class="page-title"><h1>{{ 'new challenge' if is_new else 'edit challenge' }}<span class="dot">.</span></h1></div>
+{% include "admin/_nav.html" %}
+{% if chal.lab_key %}<div class="flash info">Built-in lab challenge (<code>{{ chal.lab_key }}</code>). Changing the flag takes effect on the lab page immediately.</div>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>title <input name="title" value="{{ chal.title or '' }}" required maxlength="100"></label>
+  <div class="row3">
+    <label>category
+      <input name="category" value="{{ chal.category }}" list="cats" required maxlength="32">
+      <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    </label>
+    <label>difficulty
+      <select name="difficulty">
+        {% for d in difficulties %}<option value="{{ d }}" {% if chal.difficulty == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>points <input type="number" name="points" value="{{ chal.points }}" min="0" max="10000" required></label>
+  </div>
+  <label>description <textarea name="description" rows="8">{{ chal.description or '' }}</textarea></label>
+  <label>flag <input name="flag" value="{{ chal.flag or '' }}" required maxlength="256" placeholder="NEKAMA{...}" autocomplete="off" class="mono"></label>
+  <label>author (optional) <input name="author" value="{{ chal.author or '' }}" maxlength="64" placeholder="who made it"></label>
+  <label>url (optional) <input name="url" value="{{ chal.url or '' }}" placeholder="/labs/... or https://..."></label>
+  <label class="check"><input type="checkbox" name="visible" value="1" {% if chal.visible %}checked{% endif %}> visible</label>
+  <button class="btn">{{ 'create' if is_new else 'save' }}</button>
+  <a class="btn ghost" href="{{ url_for('admin.challenges') }}">cancel</a>
+</form>
+{% endblock %}

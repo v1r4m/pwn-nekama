@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 class="page-h num">{{ code }}</h1>
+<p class="sub ghost">{{ message }}</p>
+<p class="cta"><a class="go" href="{{ url_for('main.index') }}">← back home</a></p>
+{% endblock %}

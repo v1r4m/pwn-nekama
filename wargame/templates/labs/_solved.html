@@ -1,0 +1,12 @@
+{# solve: dict from labs.mark_solved #}
+<div class="solved-banner">
+  <div class="solved-title">PROBLEM SOLVED!</div>
+  {% if solve.state == "solved" %}
+    <div class="solved-sub">you pwned {{ solve.title }}{% if solve.first_blood %} · first blood 🩸{% endif %} · +{{ solve.points }} pts 💕</div>
+  {% elif solve.state == "already" %}
+    <div class="solved-sub">you already got in. still cute though 💕</div>
+  {% else %}
+    <div class="solved-sub"><a href="{{ solve.login_url }}">log in</a> and do it again to get the points</div>
+  {% endif %}
+  <a class="solved-back" href="{{ url_for('main.challenges') }}">← back to challenges</a>
+</div>

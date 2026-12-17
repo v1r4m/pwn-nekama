@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ u.username }} · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 class="page-h">{{ u.username }}{% if u.is_admin %} <span class="tag">admin</span>{% endif %}</h1>
+<p class="sub ghost num">{% if rank %}#{{ rank }}{% else %}-{% endif %} · {{ u.score }} pts · {{ solves|length }} solves · joined {{ (u.created_at|kst)[:10] }}</p>
+<ol class="rows gates">
+  {% for s in solves %}
+  <li><a href="{{ url_for('main.challenge', chal_id=s.challenge.id) }}">
+    <span class="name">{{ s.challenge.title }}{% if s.id in first_bloods %} 🩸{% endif %}</span>
+    <span class="meta num">{{ (s.solved_at|kst)[5:] }}</span>
+    <span class="val num">+{{ s.challenge.points }}</span>
+  </a></li>
+  {% else %}
+  <li class="empty">Nothing pwned yet.</li>
+  {% endfor %}
+</ol>
+{% endblock %}

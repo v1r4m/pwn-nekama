@@ -1,0 +1,148 @@
+{% extends "labs/base.html" %}
+{% block title %}Pink Lounge · voice check{% endblock %}
+{% block lab_name %}🎀 Pink Lounge{% endblock %}
+{% block content %}
+<section>
+  <h1>🎙️ Voice Verification</h1>
+  <p class="muted">Too many boys just clicked a button and walked in. 😤<br>
+    Say anything for 2-3 seconds. Only a <b>girl's voice</b> gets through.</p>
+
+  <div class="voice-box">
+    <button class="btn" id="rec" type="button">● record</button>
+    <span class="muted small" id="rec-state"></span>
+  </div>
+  <p class="muted small">or upload a voice clip (wav, mp3, m4a, ogg…)</p>
+  <div class="file-pick">
+    <label class="btn ghost" for="file">choose file</label>
+    <span class="muted small" id="file-name">no file chosen</span>
+    <input type="file" id="file" accept="audio/*" hidden>
+  </div>
+  <audio id="preview" controls hidden></audio>
+  <button class="btn" id="send" type="button" disabled>verify</button>
+
+  <div id="result"></div>
+
+  <details class="small muted voice-api">
+    <summary>API</summary>
+    <p><code>POST {{ url_for('labs.voice_verify') }}</code> with a PCM WAV,<br>
+    as raw body or multipart field <code>voice</code>. (The page converts everything to WAV in your browser.)</p>
+  </details>
+</section>
+
+<script>
+(function () {
+  var recBtn = document.getElementById("rec"), state = document.getElementById("rec-state");
+  var fileIn = document.getElementById("file"), preview = document.getElementById("preview");
+  var sendBtn = document.getElementById("send"), out = document.getElementById("result");
+  var blob = null, recorder = null, chunks = [];
+
+  function setClip(b) {
+    blob = b;
+    preview.src = URL.createObjectURL(b);
+    preview.hidden = false;
+    sendBtn.disabled = false;
+  }
+
+  recBtn.addEventListener("click", async function () {
+    if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      state.textContent = "No mic (" + e.name + "). Upload a file instead.";
+      return;
+    }
+    chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = function (e) { chunks.push(e.data); };
+    recorder.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      recBtn.textContent = "● record again";
+      state.textContent = "";
+      setClip(new Blob(chunks, { type: recorder.mimeType }));
+    };
+    recorder.start();
+    recBtn.textContent = "■ stop";
+    state.textContent = "recording…";
+  });
+
+  fileIn.addEventListener("change", function () {
+    if (fileIn.files[0]) {
+      document.getElementById("file-name").textContent = fileIn.files[0].name;
+      setClip(fileIn.files[0]);
+    }
+  });
+
+  // any audio the browser can decode -> 16 kHz mono 16-bit PCM WAV
+  async function toWav(b) {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var buf = await ctx.decodeAudioData(await b.arrayBuffer());
+    ctx.close();
+    var rate = 16000, len = Math.ceil(buf.duration * rate);
+    var off = new OfflineAudioContext(1, len, rate);
+    var src = off.createBufferSource();
+    src.buffer = buf; src.connect(off.destination); src.start();
+    var pcm = (await off.startRendering()).getChannelData(0);
+
+    var view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    function str(o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
+    str(0, "RIFF"); view.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE");
+    str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, "data"); view.setUint32(40, pcm.length * 2, true);
+    for (var i = 0; i < pcm.length; i++) {
+      var s = Math.max(-1, Math.min(1, pcm[i]));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([view], { type: "audio/wav" });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function show(cls, text, solve) {
+    out.innerHTML = "";
+    out.appendChild(el("p", "flash " + cls, text));
+    if (!solve) return;
+    var box = el("div", "solved-banner");
+    box.appendChild(el("div", "solved-title", "PROBLEM SOLVED!"));
+    var sub = el("div", "solved-sub");
+    if (solve.state === "solved") {
+      sub.textContent = "you pwned " + solve.title + (solve.first_blood ? " · first blood 🩸" : "") + " · +" + solve.points + " pts 💕";
+    } else if (solve.state === "already") {
+      sub.textContent = "you already got in. still cute though 💕";
+    } else {
+      var a = el("a", "", "log in"); a.href = solve.login_url;
+      sub.appendChild(a); sub.appendChild(document.createTextNode(" and do it again to get the points"));
+    }
+    box.appendChild(sub);
+    var back = el("a", "solved-back", "← back to challenges");
+    back.href = "{{ url_for('main.challenges') }}";
+    box.appendChild(back);
+    out.appendChild(box);
+  }
+
+  sendBtn.addEventListener("click", async function () {
+    if (!blob) return;
+    sendBtn.disabled = true;
+    show("info", "listening to your voice…");
+    try {
+      var wav = await toWav(blob);
+      var fd = new FormData();
+      fd.append("voice", wav, "voice.wav");
+      var res = await fetch("{{ url_for('labs.voice_verify') }}", { method: "POST", body: fd });
+      var j = await res.json();
+      var detail = j.f0_hz ? " (pitch " + j.f0_hz + " Hz)" : "";
+      show(j.ok ? "success" : "error", j.message + detail, j.solve);
+    } catch (e) {
+      show("error", "Could not process that audio: " + e.message);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

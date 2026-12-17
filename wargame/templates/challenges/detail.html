@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ chal.title }} · {{ site_title }}{% endblock %}
+{% block content %}
+<p class="sub ghost"><a href="{{ url_for('main.challenges') }}">challenges</a> / {{ chal.category }}</p>
+<h1 class="page-h">{{ chal.title }}{% if solved %} <span class="rose">♥</span>{% endif %}</h1>
+<p class="sub ghost num">{{ chal.points }} pts · {{ chal.difficulty }} · {{ solvers|length }} solves{% if chal.author %} · by {{ chal.author }}{% endif %}</p>
+
+<div class="desc">{{ chal.description }}</div>
+{% if chal.url %}<p class="cta"><a class="go" href="{{ chal.url }}" target="_blank" rel="noopener noreferrer">open challenge →</a></p>{% endif %}
+
+<section class="block">
+  {% if solved %}
+    <p class="rose center">Pwned. 💕</p>
+  {% elif auto %}
+    <p class="ghost center">No flag here. Get past the gate while logged in and it counts as solved. 💕</p>
+  {% else %}
+  <form method="post" class="flag-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="flag" placeholder="NEKAMA{...}" required maxlength="256" autocomplete="off" spellcheck="false" aria-label="flag">
+    <button class="btn">submit</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="block ghost-block">
+  <h2 class="label">pwned by</h2>
+  <ol class="rows small-rows">
+    {% for s in solvers %}
+    <li><a href="{{ url_for('main.user', user_id=s.user.id) }}"><span class="no num">{{ loop.index }}</span><span class="name">{{ s.user.username }}{% if loop.first %} 🩸{% endif %}</span><span class="val num">{{ (s.solved_at|kst)[5:] }}</span></a></li>
+    {% else %}
+    <li class="empty">Nobody has pwned this yet. Go for first blood.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

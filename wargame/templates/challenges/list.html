@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}challenges · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 class="page-h">challenges</h1>
+<p class="sub ghost num">{{ solved_ids|length }} / {{ total }} solved</p>
+
+{% for cat, chals in grouped.items() %}
+<section class="block">
+  <h2 class="label">{{ cat }}</h2>
+  <ol class="rows gates">
+    {% for c in chals %}
+    <li class="{% if c.id in solved_ids %}done{% endif %}">
+      <a href="{{ url_for('main.challenge', chal_id=c.id) }}">
+        <span class="name">{{ c.title }}{% if not c.visible %} <span class="tag">hidden</span>{% endif %}</span>
+        <span class="meta num">{{ c.difficulty }} · {{ counts.get(c.id, 0) }} solves</span>
+        <span class="val num">{% if c.id in solved_ids %}♥{% else %}{{ c.points }}{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% else %}
+<p class="muted">No challenges published yet.</p>
+{% endfor %}
+{% endblock %}

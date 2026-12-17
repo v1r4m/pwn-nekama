@@ -1,0 +1,18 @@
+{% set rows = subs if subs is defined else recent %}
+{% if rows %}
+<div class="table-wrap">
+<table class="num">
+  <thead><tr><th>time</th><th>user</th><th>challenge</th><th>submitted</th><th></th><th>ip</th></tr></thead>
+  {% for s in rows %}
+  <tr>
+    <td class="muted small">{{ s.created_at|kst }}</td>
+    <td>{{ s.user.username }}</td>
+    <td>{{ s.challenge.title }}</td>
+    <td><code class="trunc">{{ s.content }}</code></td>
+    <td>{% if s.correct %}<span class="seal" title="correct">♥</span>{% else %}<span class="bad small">✕</span>{% endif %}</td>
+    <td class="muted small">{{ s.ip }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="muted">No submissions yet.</p>{% endif %}

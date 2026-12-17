@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}admin · {{ site_title }}{% endblock %}
+{% block content %}
+<div class="page-title"><h1>admin<span class="dot">.</span></h1></div>
+{% include "admin/_nav.html" %}
+<section class="sec">
+  <div class="label">stats</div>
+  <div class="body num">
+    <p>{{ stats.users }} users · {{ stats.challenges }} challenges · {{ stats.solves }} solves</p>
+    <p><span class="when">submissions</span> {{ stats.submissions }} · <span class="bad">{{ stats.wrong }} wrong</span></p>
+  </div>
+</section>
+<section class="sec">
+  <div class="label">recent</div>
+  <div class="body">{% include "admin/_subs_table.html" with context %}</div>
+</section>
+{% endblock %}

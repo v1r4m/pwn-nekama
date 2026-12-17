@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <p class="eyebrow">no flags, just pretend</p>
+  <h1 class="title">{{ site_name }} <i>Wargame</i></h1>
+  <p class="lede">so this <b>STRICT</b> girls-only community <b>STRONGLY</b> restrict any non-female strangers...</p>
+  <p class="q">can you pwn this girls utophia? 🎀</p>
+</section>
+
+<ol class="rows gates">
+  {% for c in gates %}
+  <li class="{% if c.id in solved_ids %}done{% endif %}">
+    <a href="{{ url_for('main.challenge', chal_id=c.id) }}">
+      <span class="no num">{{ '%02d' % loop.index }}</span>
+      <span class="name">{{ c.title }}</span>
+      <span class="val num">{% if c.id in solved_ids %}♥{% else %}{{ c.points }}{% endif %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+
+<p class="cta">
+  {% if current_user.is_authenticated %}
+    <a class="go" href="{{ url_for('main.challenges') }}">go to challenges →</a>
+  {% else %}
+    <a class="go" href="{{ url_for('auth.register') }}">get started →</a>
+    <a class="ghost" href="{{ url_for('auth.login') }}">log in</a>
+  {% endif %}
+</p>
+
+<p class="stats ghost num">{{ stats.challenges }} challenges · {{ stats.users }} players · {{ stats.solves }} solves</p>
+
+<section class="block ghost-block">
+  <h2 class="label">top 5</h2>
+  <ol class="rows small-rows">
+    {% for u, score, count, last in top %}
+    <li><a href="{{ url_for('main.user', user_id=u.id) }}"><span class="no num">{{ loop.index }}</span><span class="name">{{ u.username }}</span><span class="val num">{{ score }}</span></a></li>
+    {% else %}
+    <li class="empty">No players yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="block ghost-block">
+  <h2 class="label">recent</h2>
+  <ol class="rows small-rows">
+    {% for s in recent %}
+    <li><span class="name">{{ s.user.username }} <span class="muted">pwned</span> <span class="rose">{{ s.challenge.title }}</span>{% if s.id in first_bloods %} 🩸{% endif %}</span><span class="val num">{{ (s.solved_at|kst)[5:] }}</span></li>
+    {% else %}
+    <li class="empty">Nobody has pwned anything yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<p class="rules ghost">Every gate is broken on purpose. Pretending to be a girl is the whole game, so pretend, don't attack the server.</p>
+{% endblock %}

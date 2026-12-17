@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}admin · challenges · {{ site_title }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>challenges<span class="dot">.</span></h1>
+  <a class="btn" href="{{ url_for('admin.challenge_new') }}">+ new</a>
+</div>
+{% include "admin/_nav.html" %}
+<div class="table-wrap">
+<table class="num">
+  <thead><tr><th>title</th><th>category</th><th>level</th><th class="num">pts</th><th class="num">solves</th><th></th></tr></thead>
+  {% for c in chals %}
+  <tr>
+    <td><a href="{{ url_for('main.challenge', chal_id=c.id) }}">{{ c.title }}</a>
+        {% if c.lab_key %}<span class="tag">lab</span>{% endif %}
+        {% if not c.visible %}<span class="tag">hidden</span>{% endif %}</td>
+    <td>{{ c.category }}</td>
+    <td><span class="diff {{ c.difficulty }}">{{ c.difficulty }}</span></td>
+    <td class="num">{{ c.points }}</td>
+    <td class="num">{{ c.solves|length }}</td>
+    <td class="actions">
+      <a class="btn small ghost" href="{{ url_for('admin.challenge_edit', chal_id=c.id) }}">edit</a>
+      <form method="post" action="{{ url_for('admin.challenge_toggle', chal_id=c.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small ghost">{{ 'hide' if c.visible else 'show' }}</button>
+      </form>
+      {% if not c.lab_key %}
+      <form method="post" action="{{ url_for('admin.challenge_delete', chal_id=c.id) }}" class="inline"
+            onsubmit="return confirm('Delete this challenge? Its solves will be deleted too.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small danger">delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
