@@ -112,6 +112,8 @@ def gender():
         return render_template("labs/gender.html", result=None)
     nickname = request.form.get("nickname", "").strip()[:32] or "anon"
     choice = request.form.get("gender", "")
+    if current_user.is_authenticated and nickname.lower() != current_user.username.lower():
+        return render_template("labs/gender.html", result="wrong_name", nickname=nickname)
     if choice == "female":
         return render_template("labs/gender.html", result="ok", nickname=nickname, solve=mark_solved(chal))
     if choice == "male":

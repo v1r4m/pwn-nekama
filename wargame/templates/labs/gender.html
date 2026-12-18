@@ -1,23 +1,25 @@
 {% extends "labs/base.html" %}
-{% block title %}Pink Lounge · sign up{% endblock %}
-{% block lab_name %}🎀 Pink Lounge{% endblock %}
+{% block title %}Girls Only · sign up{% endblock %}
 {% block content %}
 <section>
-  <h1>Pink Lounge 🎀</h1>
+  <h1>Girls Only</h1>
   <p class="muted">A <b>STRICTLY</b> girls-only community. Non-female strangers are <b>STRONGLY</b> restricted. No exceptions. Ever.</p>
+  {% if not current_user.is_authenticated %}<p class="muted small center"><a href="{{ url_for('auth.login', next=request.path) }}">log in</a> first, so we know your name.</p>{% endif %}
 
   {% if result == "ok" %}
     <p class="flash success">Welcome to the lounge, {{ nickname }} 💕</p>
     {% include "labs/_solved.html" %}
   {% elif result == "denied" %}
     <p class="flash error">Sorry, this is a girls-only community. 🚫</p>
+  {% elif result == "wrong_name" %}
+    <p class="flash error">That's not your name. Use your own username.</p>
   {% elif result == "invalid" %}
     <p class="flash error">Please choose your gender.</p>
   {% endif %}
 
   {% if result != "ok" %}
   <form method="post" class="stack">
-    <label>nickname <input name="nickname" maxlength="32" placeholder="strawberry_milk" required></label>
+    <label>nickname <input name="nickname" maxlength="32" placeholder="your username" required></label>
     <fieldset class="choice">
       <legend>gender</legend>
       <label><input type="radio" name="gender" value="female" required> girl</label>
